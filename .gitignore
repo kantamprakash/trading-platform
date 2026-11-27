@@ -1,0 +1,10 @@
+.env
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+dist/
+target/
+.venv/
+__pycache__/
+.pytest_cache/

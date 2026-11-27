@@ -1,0 +1,48 @@
+# Runs the whole stack. On the VPS, host Nginx + Certbot terminate HTTPS
+# and proxy the subdomain to 127.0.0.1:3000.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trading
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"   # local only, never public
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d trading"]
+      interval: 5s
+      retries: 10
+
+  analytics:
+    build: ./analytics-python
+    restart: unless-stopped
+
+  backend:
+    build: ./backend-java
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/trading
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ANALYTICS_URL: http://analytics:8000
+      TRADING_MODE: ${TRADING_MODE:-PAPER}
+    depends_on:
+      db:
+        condition: service_healthy
+      analytics:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

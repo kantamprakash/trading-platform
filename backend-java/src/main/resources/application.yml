@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: trading-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trading}
+    username: ${DB_USER:trading}
+    password: ${DB_PASSWORD:trading}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+trading:
+  # PAPER = simulated fills only. Switch to LIVE only after the paper-trading week.
+  mode: ${TRADING_MODE:PAPER}
+  paper-trading-days: 5          # one market week
+  analytics-url: ${ANALYTICS_URL:http://localhost:8000}
+  risk:
+    capital: 25000
+    max-risk-per-trade-pct: 5
+    max-position-pct: 40
+    max-open-positions: 3
+    max-total-open-risk-pct: 12
