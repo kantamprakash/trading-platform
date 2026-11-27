@@ -12,6 +12,16 @@ spring:
 
 server:
   port: 8080
+  # Trust X-Forwarded-* from the Nginx in front of us (correct scheme for Secure cookies).
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: TRADER_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}   # true on the server (HTTPS)
 
 management:
   endpoints:
@@ -30,3 +40,13 @@ trading:
     max-position-pct: 40
     max-open-positions: 3
     max-total-open-risk-pct: 12
+  kite:
+    api-key: ${KITE_API_KEY:}
+    api-secret: ${KITE_API_SECRET:}
+    base-url: https://api.kite.trade
+    login-url: https://kite.zerodha.com/connect/login
+    post-login-redirect: ${POST_LOGIN_REDIRECT:/}
+  security:
+    encryption-key: ${APP_ENCRYPTION_KEY:}
+    admin-username: ${ADMIN_USERNAME:}
+    admin-password: ${ADMIN_PASSWORD:}

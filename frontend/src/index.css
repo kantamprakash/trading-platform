@@ -42,3 +42,30 @@ label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
 input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); width: 140px; font: inherit; }
 button { padding: 8px 16px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
 .error { color: var(--bad); }
+.muted { color: var(--muted); }
+.between { justify-content: space-between; align-items: center; }
+.button { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--accent); color: #fff; text-decoration: none; }
+button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.notice { padding: 10px 14px; border-radius: 8px; margin: 0 0 16px; }
+.notice.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.notice.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+code { font-size: .85em; padding: 1px 5px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; }
+.stats dt { color: var(--muted); font-size: .85rem; }
+.stats dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.up { color: var(--ok); }
+.down { color: var(--bad); }
+header .row { align-items: center; }
+.login { max-width: 380px; padding-top: 12vh; }
+.login h1 { margin-bottom: 16px; }
+.stack { display: grid; gap: 12px; }
+.stack input { width: 100%; }
+.stack p { margin: 0; }
+.small { font-size: .85rem; }
+.qr { justify-self: center; border-radius: 8px; background: #fff; }
+.secret { letter-spacing: .05em; word-break: break-all; }
+button:disabled { opacity: .6; cursor: default; }

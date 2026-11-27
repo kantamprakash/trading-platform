@@ -1,14 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, type RiskSettings, type SizingResult, type Status } from './api'
-
-const inr = (n: number) =>
-  n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+import { inr } from './format'
+import { Zerodha } from './Zerodha'
 
 function Dot({ ok }: { ok: boolean }) {
   return <span className={ok ? 'dot ok' : 'dot bad'} aria-label={ok ? 'up' : 'down'} />
 }
 
-export default function App() {
+export default function App({ username, onLogout }: { username: string; onLogout: () => void }) {
   const [status, setStatus] = useState<Status | null>(null)
   const [risk, setRisk] = useState<RiskSettings | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -26,14 +25,20 @@ export default function App() {
     <main>
       <header>
         <h1>Swing Trader</h1>
-        {status && (
-          <span className={`mode ${status.mode.toLowerCase()}`}>
-            {status.mode === 'PAPER' ? `Paper trading · ${status.paperTradingDays} days` : 'LIVE'}
-          </span>
-        )}
+        <div className="row">
+          {status && (
+            <span className={`mode ${status.mode.toLowerCase()}`}>
+              {status.mode === 'PAPER' ? `Paper trading · ${status.paperTradingDays} days` : 'LIVE'}
+            </span>
+          )}
+          <span className="muted">{username}</span>
+          <button className="secondary" onClick={onLogout}>Sign out</button>
+        </div>
       </header>
 
       {error && <p className="error">Backend not reachable: {error}</p>}
+
+      {status && <Zerodha />}
 
       {status && (
         <section className="card">

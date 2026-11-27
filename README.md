@@ -20,6 +20,34 @@ A personal swing-trading platform for a Zerodha account: buy fundamentally stron
 
 The app starts in **PAPER** mode and stays there for one market week before any switch to LIVE.
 
+## Sign in
+The dashboard has a single user. It uses two-step sign-in: a password, then a 6-digit code from an authenticator app.
+
+1. In `.env`, set `APP_ENCRYPTION_KEY` (`openssl rand -base64 32`), `ADMIN_USERNAME` and `ADMIN_PASSWORD` (at least 12 characters).
+2. Run `docker compose up -d`. On first start the backend creates the user (check with `docker compose logs backend`).
+3. Open the dashboard and sign in. The first time, scan the QR code with Google Authenticator, Microsoft Authenticator or a similar app, then enter the code it shows.
+4. Remove `ADMIN_PASSWORD` from `.env`. It's only used to create the user.
+
+Security details:
+- Passwords are hashed with bcrypt.
+- The authenticator secret is stored encrypted, and a code can't be reused.
+- 5 wrong attempts lock the account for 15 minutes.
+- Sessions use an HttpOnly cookie and time out after 8 hours idle. POST requests need the CSRF token.
+- There's no sign-up page.
+- Every sign-in, failure and sign-out is recorded in `audit_log`.
+
+**Lost your phone?** Clear the authenticator so you can set it up again on next sign-in:
+`docker compose exec db psql -U trading -d trading -c "update app_users set totp_secret_encrypted = null"`
+
+## Connect Zerodha (once per day)
+1. Create a Kite Connect app at https://developers.kite.trade.
+   - Redirect URL: `http://127.0.0.1:3000/api/kite/callback` while running locally. Change it to `https://trade.tekworld.tech/api/kite/callback` after deployment.
+   - Static IP: `189.72.181.68` (the VPS)
+2. Put `KITE_API_KEY`, `KITE_API_SECRET` and `APP_ENCRYPTION_KEY` (`openssl rand -base64 32`) in `.env`, then run `docker compose up -d backend`.
+3. Each morning, click **Connect Zerodha** in the dashboard. Kite tokens expire at 06:00 IST.
+
+The access token is stored encrypted with AES-256-GCM. The API secret never leaves the backend. Every login, logout and rejected login is written to `audit_log`.
+
 ## Run everything with Docker
 ```bash
 cp .env.example .env        # set DB_PASSWORD
@@ -46,9 +74,10 @@ cd frontend && npm run build
 
 ## Roadmap
 1. ✅ Skeleton, Docker setup, schema, risk sizing
-2. Zerodha login (Kite Connect), and read-only holdings and funds
+2. ✅ Zerodha login (Kite Connect), and read-only holdings, positions and funds
 3. NSE bhavcopy prices and Screener.in CSV import, with charts
 4. Scans and backtests
 5. One week of paper trading
 6. Live trading with approval and GTT OCO exits
-7. Deploy to the Hostinger VPS
+7. ✅ App login (password + authenticator code)
+8. Deploy to the Hostinger VPS at trade.tekworld.tech
