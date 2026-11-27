@@ -1,0 +1,23 @@
+# Production overrides for the Hostinger VPS.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# The existing Caddy (playwrightlabs-cert project) terminates HTTPS for
+# trade.tekworld.tech and proxies to trading-web:80 on its Docker network.
+services:
+  db:
+    ports: !reset []
+
+  backend:
+    environment:
+      COOKIE_SECURE: "true"
+
+  frontend:
+    ports: !reset []
+    networks:
+      default: {}
+      proxy:
+        aliases: [trading-web]
+
+networks:
+  proxy:
+    name: playwrightlabs-cert_default
+    external: true

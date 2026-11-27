@@ -41,6 +41,9 @@ services:
         condition: service_healthy
       analytics:
         condition: service_started
+    networks:
+      default:
+        aliases: [trading-backend]   # unique name; the frontend also joins a shared proxy network in prod
 
   frontend:
     build: ./frontend
